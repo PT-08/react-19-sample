@@ -16,6 +16,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#f4f5ef" />
+        <title>API Studio</title>
         <Meta />
         <Links />
       </head>
@@ -42,7 +44,6 @@ function Test() {
 export default function App() {
   return (
   <>
-  <Test />
   <Outlet />
   </>
   );
