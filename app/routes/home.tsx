@@ -34,11 +34,41 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }
 
   async function exportExcel() {
-    await runApiCall("https://jsonplaceholder.typicode.com/posts/1");
+    setLoading(true);
+    setError(null);
+    setResponseData(null);
+
+    try {
+      const response = await fetch(
+        "https://cuddly-train-5g9w5q5q6w57f7pr-5284.app.github.dev/api/export",
+      );
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      const file = await response.blob();
+      const objectUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = "products.xlsx";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      setResponseData({ message: "Excel file download started" });
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "An unexpected error occurred",
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function fetchProducts() {
-    await runApiCall("https://dummyjson.com/products");
+    await runApiCall("https://cuddly-train-5g9w5q5q6w57f7pr-5284.app.github.dev/api/products/1a0fd986-4292-43fa-892a-1ad2eaad6165.pdf/file");
   }
 
   return (
@@ -72,17 +102,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <article className="request-card">
             <div className="method-row">
               <span className="method method-get">GET</span>
-              <span className="endpoint">/posts/1</span>
+              <span className="endpoint">/api/export</span>
             </div>
             <h2>Export products as Excel</h2>
-            <p>Retrieve a Excel file with products list.</p>
+            <p>Download an Excel file containing the product list.</p>
             <button
               className="primary-button"
               disabled={loading}
               onClick={exportExcel}
               type="button"
             >
-              <span>{loading ? "Sending..." : "Send request"}</span>
+              <span>{loading ? "Sending..." : "Export"}</span>
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -94,7 +124,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <span className="method method-get">GET</span>
               <span className="endpoint">/products</span>
             </div>
-            <h2>Fetch products</h2>
+            <h2>Download image</h2>
             <p>Load a complete product collection from the DummyJSON catalog.</p>
             <button
               className="primary-button secondary-button"
